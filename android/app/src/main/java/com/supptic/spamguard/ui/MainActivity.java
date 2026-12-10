@@ -19,6 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -34,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton btnAnalyser;
     private LinearProgressIndicator progress;
     private MaterialCardView cardResultat;
+    private Chip chipServeur;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,6 +46,7 @@ public class MainActivity extends AppCompatActivity {
         btnAnalyser = findViewById(R.id.btnAnalyser);
         progress = findViewById(R.id.progress);
         cardResultat = findViewById(R.id.cardResultat);
+        chipServeur = findViewById(R.id.chipServeur);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.inflateMenu(R.menu.menu_main);
@@ -100,7 +103,47 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        viewModel.getEtatServeur().observe(this, resultat -> {
+            switch (resultat.etat) {
+                case CHARGEMENT:
+                    chipServeur.setText("Vérification…");
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.on_primary_20)));
+                    chipServeur.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+                    break;
+
+                case SUCCES:
+                    if (resultat.donnees != null && "ok".equalsIgnoreCase(resultat.donnees.getStatut())) {
+                        chipServeur.setText("Serveur en ligne");
+                        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                                ContextCompat.getColor(this, R.color.safe)));
+                        chipServeur.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+                    } else {
+                        chipServeur.setText("Serveur hors ligne");
+                        chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                                ContextCompat.getColor(this, R.color.danger)));
+                        chipServeur.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+                    }
+                    break;
+
+                case ERREUR:
+                    chipServeur.setText("Serveur hors ligne");
+                    chipServeur.setChipBackgroundColor(ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.danger)));
+                    chipServeur.setTextColor(ContextCompat.getColor(this, R.color.on_primary));
+                    break;
+            }
+        });
+
+        chipServeur.setOnClickListener(v -> viewModel.verifierServeur());
+
         btnAnalyser.setOnClickListener(v -> lancerAnalyse());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        viewModel.verifierServeur();
     }
 
     private void lancerAnalyse() {

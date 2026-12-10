@@ -1,11 +1,14 @@
 package com.supptic.spamguard.data;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.google.gson.JsonParser;
 import com.supptic.spamguard.model.Analyse;
+import com.supptic.spamguard.model.EtatServeur;
 import com.supptic.spamguard.model.InfosModele;
 import com.supptic.spamguard.model.ReponseAnalyse;
 import com.supptic.spamguard.model.RequeteAnalyse;
@@ -21,6 +24,7 @@ import retrofit2.Response;
 
 public class AnalyseRepository {
 
+    private static final String TAG = "AnalyseRepository";
     private static AnalyseRepository instance;
     private final ApiService api = RetrofitClient.getApi();
 
@@ -53,6 +57,10 @@ public class AnalyseRepository {
         executer(api.infosModele(), rappel);
     }
 
+    public void verifierServeur(Rappel<EtatServeur> rappel) {
+        executer(api.verifierSante(), rappel);
+    }
+
     public void viderHistorique() {
         historique.setValue(new ArrayList<>());
     }
@@ -77,8 +85,10 @@ public class AnalyseRepository {
                     @NonNull Call<T> call,
                     @NonNull Throwable t) {
 
-                rappel.surResultat(Resultat.erreur(
-                        "Serveur injoignable. Vérifiez que l'API (uvicorn) est démarrée."));
+                String detail = t.getClass().getSimpleName()
+                        + " : " + (t.getMessage() != null ? t.getMessage() : "aucun message");
+                Log.e(TAG, "Echec appel réseau", t);
+                rappel.surResultat(Resultat.erreur(detail));
             }
         });
     }

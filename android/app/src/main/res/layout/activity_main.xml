@@ -35,7 +35,21 @@
                 android:textSize="22sp"
                 android:textStyle="bold"
                 android:textColor="#202124"
-                android:paddingBottom="16dp" />
+                android:paddingBottom="4dp" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipServeur"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="12dp"
+                android:text="Vérification…"
+                android:textColor="@color/on_primary"
+                app:chipBackgroundColor="@color/on_primary_20"
+                app:chipIcon="@drawable/ic_shield"
+                app:chipIconTint="@color/on_primary"
+                app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
